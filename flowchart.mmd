@@ -1,0 +1,18 @@
+flowchart TD
+    A([New LiDAR scan /scan]) --> B["1. Clean data<br/>NaN/+inf → max range, -inf → 0<br/>clip to 10 m"]
+    B --> C["2. Keep forward field of view<br/>±100°"]
+    C --> D["3. Disparity extender<br/>inflate every obstacle edge by<br/>half robot width + margin"]
+    D --> E["4. Smooth ranges<br/>moving average"]
+    E --> F["5. Score each beam<br/>range − penalty × |angle|"]
+    F --> G["6. Best point =<br/>centre of the plateau of<br/>near-maximal range (the gap)"]
+    G --> H["7. Pure-pursuit steering<br/>curvature κ = 2·sin(α) / lookahead<br/>clip + low-pass filter"]
+    G --> I["8. Swept-corridor clearance<br/>nearest obstacle inside the robot's<br/>path toward the target"]
+    I --> J["9. Speed limits<br/>v_brake = √(2·a·(clearance − margin))<br/>v_curve = √(a_lat / |κ|)"]
+    H --> J
+    J --> K{"v_goal below<br/>current speed?"}
+    K -- "yes: brake immediately" --> L["v = v_goal"]
+    K -- "no: ramp up" --> M["v = min(v_goal, v + a_max·dt)"]
+    L --> N["10. Publish command<br/>linear = v, angular = v·κ"]
+    M --> N
+    N --> A
+    W([No scan for 0.5 s]) --> S["Watchdog: publish zero velocity"]

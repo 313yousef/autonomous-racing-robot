@@ -1,0 +1,41 @@
+# Parameters for racing_gap_follower.
+# MEASURE car_width from your robot's URDF/SDF and set the topics to match your sim.
+gap_follower:
+  ros__parameters:
+    # ---- I/O -------------------------------------------------------------
+    scan_topic: /scan
+    cmd_topic: /cmd_vel        # /drive for f1tenth_gym_ros
+    output_mode: twist         # twist (diff-drive in Gazebo) | ackermann (F1TENTH)
+    max_steer: 0.45            # [rad] ackermann only
+    scan_timeout: 0.5          # [s] stop if no LiDAR data for this long
+
+    # ---- robot geometry ---------------------------------------------------
+    car_width: 0.50            # [m]
+    safety_margin: 0.15        # [m]
+    wheelbase: 0.33            # [m] ackermann only
+    max_curvature: 1.2         # [1/m]  (= tan(max_steer)/wheelbase for Ackermann)
+
+    # ---- LiDAR ------------------------------------------------------------
+    max_range: 10.0
+    fov_deg: 200.0
+    smooth_window: 5
+
+    # ---- gap selection ----------------------------------------------------
+    disparity_thresh: 0.6
+    plateau_ratio: 0.95
+    heading_penalty: 0.6
+
+    # ---- steering ---------------------------------------------------------
+    lookahead_min: 1.5
+    lookahead_max: 6.0
+    lookahead_gain: 0.35       # [s] look-ahead = gain * speed (clipped to min/max and to target range)
+    steer_smoothing: 0.75
+
+    # ---- speed ------------------------------------------------------------
+    v_max: 5.0
+    v_min: 1.2
+    brake_decel: 6.0
+    lat_accel: 8.0
+    stop_margin: 0.45
+    max_accel: 4.0
+    corridor_fov_deg: 160.0
